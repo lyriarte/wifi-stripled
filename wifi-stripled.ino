@@ -258,6 +258,29 @@ LEDInfo ledInfos[] = {
 
 
 /*
+ * Serial
+ */
+ 
+typedef struct {
+	int gpio_rx;
+	int gpio_tx;
+	int bps;
+	bool software;
+} SERIALInfo;
+
+SERIALInfo serialInfos[] = {
+	{
+		3, // RX
+		1, // TX
+		BPS_HOST,
+		false
+	}
+};
+
+#define N_SERIAL (sizeof(serialInfos) / sizeof(SERIALInfo))
+
+
+/*
  * MESSAGE
  */
  
@@ -393,7 +416,9 @@ void setup() {
 		temperatureInfos[i].dhtP->begin();
 	}
 	FastLED.addLeds<NEOPIXEL,STRIPLED_GPIO_0>(stripledInfos[0].stripP->getLeds(), STRIPLED_W_0*STRIPLED_H_0*N_PANELS_0);
-	Serial.begin(BPS_HOST);
+	for (i=0; i < N_SERIAL; i++)
+		if (!serialInfos[i].software)
+			Serial.begin(serialInfos[i].bps);
 	wifiMacInit();
 #ifdef STRIPLED_SCREEN
 	stripledInfos[0].stripP->setup(fontPtrs[0]);
@@ -789,6 +814,17 @@ String decodeUrl(String encoded) {
 	return decoded;
 }
 
+bool handleSERIALRequest(const char * req) {
+	String strReq = req;
+	int index = strReq.toInt();
+	if (index < 0 || index >= N_SERIAL)
+		return false;
+	String strMsg = decodeUrl(strReq.substring(strReq.indexOf("/SEND/")+6));
+	if (!serialInfos[index].software)
+		Serial.println(strMsg);
+	return true;
+}
+
 bool handleSTRIPRequest(const char * req) {
 	String strReq = req;
 	int index = strReq.toInt();
@@ -1039,6 +1075,8 @@ bool dispatchHttpRequest(const char * req) {
 	bool result = false;
 	if (strReq.startsWith("LED/"))
 		result = handleLEDRequest(strReq.substring(4).c_str());
+	else if (strReq.startsWith("SERIAL/"))
+		result = handleSERIALRequest(strReq.substring(7).c_str());
 	else if (strReq.startsWith("STRIP/"))
 		result = handleSTRIPRequest(strReq.substring(6).c_str());
 	else if (strReq.startsWith("FONT/"))
