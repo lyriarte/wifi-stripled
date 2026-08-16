@@ -443,6 +443,11 @@ void setMessageDefaults() {
  * Time management
  */
 
+/*
+ * Fractioned delay
+ * - poll_ms: requested delay
+ * - from_ms: system time where delay started
+ */
 bool pollDelay(int poll_ms, int from_ms) {
 	int elapsed_ms = millis() - from_ms;
 	if (elapsed_ms < poll_ms) {
@@ -452,6 +457,12 @@ bool pollDelay(int poll_ms, int from_ms) {
 	return false;
 }
 
+/*
+ * Verify elapsed delay
+ * - poll_ms: requested delay
+ * - updated_ms: system time where last checked
+ * Return false if elapsed
+ */
 bool updatePollInfo(POLLInfo * pollInfoP) {
 	int current_ms = millis();
 	if (pollInfoP->poll_ms <= current_ms - pollInfoP->updated_ms) {
@@ -461,6 +472,9 @@ bool updatePollInfo(POLLInfo * pollInfoP) {
 	return false;
 }
 
+/*
+ * Set requested delay
+ */
 bool handlePollInfoRequest(const char * req, POLLInfo * pollInfoP) {
 	String strReq = req;
 	pollInfoP->poll_ms = strReq.toInt();
