@@ -581,6 +581,7 @@ bool handleLEDRequest(const char * req) {
 		return false;
 	strReq = strReq.substring(strReq.indexOf("/")+1);
 	if (strReq.startsWith("POLL/")) {
+		ledInfos[index].blink = -1;
 		handlePollInfoRequest(strReq.substring(5).c_str(), &(ledInfos[index].pollInfo));
 		ledInfos[index].blink_on_ms = ledInfos[index].pollInfo.poll_ms;
 		return true;
