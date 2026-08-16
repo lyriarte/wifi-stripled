@@ -1120,6 +1120,14 @@ bool dispatchHttpRequest(const char * req) {
 		result = handleRAINBOWRequest(strReq.substring(8).c_str());
 	else if (strReq.startsWith("RAINBOW"))
 		result = showRainbow(i_stripled, 0, stripledCount(&stripledInfos[i_stripled])-1, 16);
+	else if (strReq.startsWith("BRIGHT"))
+		result = showGradient(i_stripled, 0, stripledCount(&stripledInfos[i_stripled])-1, 0xFFA080, 0xFFFFFF);
+	else if (strReq.startsWith("WARM"))
+		result = showGradient(i_stripled, 0, stripledCount(&stripledInfos[i_stripled])-1, 0xA03010, 0x804010);
+	else if (strReq.startsWith("DIM"))
+		result = showGradient(i_stripled, 0, stripledCount(&stripledInfos[i_stripled])-1, 0x040201, 0x020100);
+	else if (strReq.startsWith("OFF"))
+		result = showGradient(i_stripled, 0, stripledCount(&stripledInfos[i_stripled])-1, 0, 0);
 	else if (strReq.startsWith("GRADIENT/"))
 		result = handleGRADIENTRequest(strReq.substring(9).c_str());
 	else if (strReq.startsWith("FILL/"))
