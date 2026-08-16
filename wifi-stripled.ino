@@ -1118,6 +1118,8 @@ bool dispatchHttpRequest(const char * req) {
 		result = showTemperature(i_stripled, 0, (int)temperatureInfos[0].dhtP->readTemperature());
 	else if (strReq.startsWith("RAINBOW/"))
 		result = handleRAINBOWRequest(strReq.substring(8).c_str());
+	else if (strReq.startsWith("RAINBOW"))
+		result = showRainbow(i_stripled, 0, stripledCount(&stripledInfos[i_stripled])-1, 16);
 	else if (strReq.startsWith("GRADIENT/"))
 		result = handleGRADIENTRequest(strReq.substring(9).c_str());
 	else if (strReq.startsWith("FILL/"))
