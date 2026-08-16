@@ -244,13 +244,17 @@ typedef struct {
 	int blink_off_ms;
 } LEDInfo;
 
+#define WIFI_STATUS_LED 0
+#define WIFI_BLINK_CONNECTING 150
+#define WIFI_BLINK_CONNECTED 4950
+
 LEDInfo ledInfos[] = {
 	{
 		{0, 0},
 		2,	// D4 led
 		LOW,
 		-1,
-		4950,50
+		WIFI_BLINK_CONNECTING,50
 	}
 };
 
@@ -520,6 +524,10 @@ bool wifiConnect(int retry) {
 }
 
 bool wifiNetConnect(wifiNetInfo *net, int retry) {
+#ifdef WIFI_STATUS_LED
+	ledInfos[WIFI_STATUS_LED].blink_on_ms = WIFI_BLINK_CONNECTING;
+	updateLEDStatus(WIFI_STATUS_LED);
+#endif
 	Serial.print("Connecting to: ");
 	Serial.println(net->SSID);
 #ifdef STRIPLED_SCREEN
@@ -531,11 +539,15 @@ bool wifiNetConnect(wifiNetInfo *net, int retry) {
 	while (wifiStatus != WL_CONNECTED && retry > 0) {
 		retry--;
 		Serial.print(".");
-		FastLED.delay(WIFI_CONNECT_DELAY_MS);
+		delayWithUpdateStatus(WIFI_CONNECT_DELAY_MS);
 		wifiStatus = WiFi.status();
 	}
 	Serial.println();
 	if (wifiStatus == WL_CONNECTED) {
+#ifdef WIFI_STATUS_LED
+		ledInfos[WIFI_STATUS_LED].blink_on_ms = WIFI_BLINK_CONNECTED;
+		updateLEDStatus(WIFI_STATUS_LED);
+#endif
 		Serial.print("WiFi client IP Address: ");
 		Serial.println(WiFi.localIP());
 		net->address = WiFi.localIP();
