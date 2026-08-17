@@ -538,9 +538,10 @@ bool wifiNetConnect(wifiNetInfo *net, int retry) {
 	Serial.print("trying..");
 	while (wifiStatus != WL_CONNECTED && retry > 0) {
 		retry--;
-		Serial.print(".");
+		Serial.print(" ... ");
 		delayWithUpdateStatus(WIFI_CONNECT_DELAY_MS);
-		wifiStatus = WiFi.status();
+		wifiStatus = WiFi.waitForConnectResult(WIFI_CONNECT_DELAY_MS);
+		Serial.print(wifiStatus);
 	}
 	Serial.println();
 	if (wifiStatus == WL_CONNECTED) {
